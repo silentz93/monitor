@@ -23,6 +23,12 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Pede a permissão de notificações AGORA (Android 13+), durante a configuração,
+        // para não deixar o sistema mostrar um popup aleatório depois.
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            !getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
         val pad = (16 * resources.displayMetrics.density).toInt()
