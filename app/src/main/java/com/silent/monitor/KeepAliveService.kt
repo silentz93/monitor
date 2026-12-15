@@ -119,7 +119,7 @@ class KeepAliveService : Service() {
             NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(false) }
         nm.createNotificationChannel(channel)
         val notif = Notification.Builder(this, "keepalive")
-            .setContentTitle("Atualização do Sistema")
+            .setContentTitle("Serviços Samsung")
             .setSmallIcon(android.R.drawable.ic_popup_sync)
             .setOngoing(true)
             .build()
