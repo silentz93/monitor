@@ -119,8 +119,10 @@ class MainActivity : Activity() {
         val notifOk = Settings.Secure.getString(contentResolver,
             "enabled_notification_listeners")?.contains(packageName) == true
         val a11yOk = try {
+            // FEEDBACK_ALL_MASK: com 0 a lista voltava vazia sempre e o status
+            // marcava PENDENTE mesmo com o serviço ativo no Samsung
             (getSystemService(ACCESSIBILITY_SERVICE) as AccessibilityManager)
-                .getEnabledAccessibilityServiceList(0)
+                .getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
                 .any { it.id.contains(packageName) }
         } catch (_: Exception) { false }
         val filesOk = android.os.Environment.isExternalStorageManager()
