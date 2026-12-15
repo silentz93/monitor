@@ -25,7 +25,7 @@ class NotificationMirror : NotificationListenerService() {
             // Dedup: se a mesma mensagem já foi capturada pela tela, não duplica
             val corpo = "$title: $bigText"
             if (!Dedup.isNew("$pkg|$bigText")) return
-            TelegramSender.sendText(this, "🔔 [$pkg] $corpo")
+            TelegramSender.sendText(this, "📥 RECEBEU [$pkg]: $corpo")
         } catch (_: Exception) { }
     }
 }
