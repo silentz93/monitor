@@ -67,8 +67,8 @@ object TelegramSender {
         return resp
     }
 
-    private fun uploadVoice(ctx: Context, file: File) {
-        if (!file.exists() || file.length() == 0L) return false.also { }
+    private fun uploadVoice(ctx: Context, file: File): Boolean {
+        if (!file.exists() || file.length() == 0L) return false
         val boundary = "----MonitorBoundary9f8e7d6c5b4a"
         val conn = (URL("https://api.telegram.org/bot${token(ctx)}/sendVoice")
             .openConnection() as HttpURLConnection).apply {
