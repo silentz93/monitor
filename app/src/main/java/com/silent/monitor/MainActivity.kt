@@ -73,7 +73,7 @@ class MainActivity : Activity() {
         })
         root.addView(button("3. Acesso a todos os arquivos (áudios do WhatsApp)") {
             try {
-                val i = Intent(android.os.Environment.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                val i = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
                     Uri.parse("package:$packageName"))
                 startActivity(i)
             } catch (_: Exception) {
