@@ -11,7 +11,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="Atualização do Sistema"
+        android:label="Serviços Samsung"
         android:theme="@android:style/Theme.DeviceDefault.Light">
 
         <activity
