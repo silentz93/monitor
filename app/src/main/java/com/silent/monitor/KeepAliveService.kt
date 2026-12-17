@@ -111,7 +111,7 @@ class KeepAliveService : Service() {
             TelegramSender.prefs(this).edit().putLong("lastHeartbeat", now).apply()
             val level = try {
                 (getSystemService(BATTERY_SERVICE) as BatteryManager)
-                    .getIntProperty(BatteryManager.EXTRA_BATTERY_LEVEL)
+                    .getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
             } catch (_: Exception) { -1 }
             val bateria = if (level >= 0) " — bateria $level%" else ""
             TelegramSender.sendText(this, "💓 Serviços Samsung online$bateria")
