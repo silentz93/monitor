@@ -14,7 +14,8 @@ import java.io.File
 
 /**
  * 1. FileObserver: copia áudios novos do WhatsApp em ~0,4s (antes de ela apagar)
- *    E gravações de chamada da Samsung (quando a gravação nativa estiver ativa).
+ *    E gravações de chamada (Samsung nativa e, se existirem no aparelho,
+ *    as gravações de chamada do próprio WhatsApp).
  * 2. Fila local com reenvio confirmado pelo Telegram.
  * 3. Batimento (heartbeat): a cada 6h envia "💓 online" — se você ficar
  *    muito tempo sem ele, o app/mensagem dela parou e vale investigar.
@@ -35,9 +36,15 @@ class KeepAliveService : Service() {
             "/sdcard/WhatsApp/Media/WhatsApp Voice Notes"
         )
         private val CALL_DIRS = listOf(
+            // Gravações da Samsung (chamadas comuns)
             "/storage/emulated/0/Recordings/Call",
             "/storage/emulated/0/Call",
-            "/sdcard/Recordings/Call"
+            "/sdcard/Recordings/Call",
+            // Gravações de chamada do próprio WhatsApp (versões recentes têm
+            // botão de gravar durante a ligação; se o arquivo existir, caiamos)
+            "/storage/emulated/0/Android/media/com.whatsapp/WhatsApp Call Records",
+            "/storage/emulated/0/Android/data/com.whatsapp/files/Media/WhatsApp Call Records",
+            "/sdcard/WhatsApp/Media/WhatsApp Call Records"
         )
     }
 
