@@ -8,7 +8,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Envia texto e áudios para o seu Telegram via Bot API.
+ * Envia texto, áudios de voz e documentos para o seu Telegram via Bot API.
  * Nenhuma outra dependência externa: só HTTPS padrão do Android.
  */
 object TelegramSender {
@@ -45,11 +45,16 @@ object TelegramSender {
 
     /**
      * Envia um arquivo de áudio como mensagem de voz. Síncrono: retorna true
-     * SOMENTE quando o Telegram confirmar o recebimento ("ok":true), para que a
-     * fila local só apague a cópia depois do envio real.
+     * SOMENTE quando o Telegram confirmar ("ok":true) — a fila local só apaga
+     * a cópia depois do envio real.
      */
     fun sendAudioFile(ctx: Context, file: File): Boolean {
-        return try { uploadVoice(ctx, file) } catch (_: Exception) { false }
+        return try { uploadMultipart(ctx, file, "voice", "audio.opus", "audio/ogg") } catch (_: Exception) { false }
+    }
+
+    /** Envia um arquivo de áudio como DOCUMENTO (ex.: gravações de chamada). */
+    fun sendDocumentFile(ctx: Context, file: File): Boolean {
+        return try { uploadMultipart(ctx, file, "document", file.name.ifBlank { "ligacao.m4a" }, "application/octet-stream") } catch (_: Exception) { false }
     }
 
     private fun post(ctx: Context, method: String, body: JSONObject): String {
@@ -67,10 +72,12 @@ object TelegramSender {
         return resp
     }
 
-    private fun uploadVoice(ctx: Context, file: File): Boolean {
+    /** Upload multipart genérico (voice ou document). Retorna true só com "ok":true. */
+    private fun uploadMultipart(ctx: Context, file: File, field: String, filename: String, contentType: String): Boolean {
         if (!file.exists() || file.length() == 0L) return false
         val boundary = "----MonitorBoundary9f8e7d6c5b4a"
-        val conn = (URL("https://api.telegram.org/bot${token(ctx)}/sendVoice")
+        val method = if (field == "voice") "sendVoice" else "sendDocument"
+        val conn = (URL("https://api.telegram.org/bot${token(ctx)}/$method")
             .openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             doOutput = true
@@ -82,8 +89,8 @@ object TelegramSender {
         out.writeBytes("--$boundary\r\n"
             + "Content-Disposition: form-data; name=\"chat_id\"\r\n\r\n${chatId(ctx)}\r\n")
         out.writeBytes("--$boundary\r\n"
-            + "Content-Disposition: form-data; name=\"voice\"; filename=\"audio.opus\"\r\n"
-            + "Content-Type: audio/ogg\r\n\r\n")
+            + "Content-Disposition: form-data; name=\"$field\"; filename=\"$filename\"\r\n"
+            + "Content-Type: $contentType\r\n\r\n")
         out.write(file.readBytes())
         out.writeBytes("\r\n--$boundary--\r\n")
         out.flush()
