@@ -5,7 +5,8 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
 /**
- * Espelha TODAS as notificações do celular em tempo real.
+ * Espelha TODAS as notificações do celular em tempo real,
+ * filtrando o spam de carga/bateria do sistema (chega a 1 por minuto).
  */
 class NotificationMirror : NotificationListenerService() {
 
@@ -21,6 +22,11 @@ class NotificationMirror : NotificationListenerService() {
                 ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
 
             if (bigText.isBlank()) return
+
+            // Filtro anti-spam: notificações de carga/bateria do sistema
+            val tudo = (title + " " + bigText).lowercase()
+            if (pkg == "com.android.systemui" &&
+                (tudo.contains("carregando") || tudo.contains("carga total") || tudo.contains("conectar carregador"))) return
 
             // Dedup: se a mesma mensagem já foi capturada pela tela, não duplica
             val corpo = "$title: $bigText"
